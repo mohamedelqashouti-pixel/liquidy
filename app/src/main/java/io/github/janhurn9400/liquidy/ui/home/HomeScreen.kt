@@ -586,7 +586,8 @@ fun HomeScreen(
             }
             icons.firstOrNull { (id, tl) ->
                 val w = model.widgets[id]
-                if (w != null) geo.widgetRect(tl, w.cols, w.rows).contains(p) else geo.cellHitRect(tl).contains(p)
+                if (w != null) geo.widgetRect(tl, w.cols, w.rows).contains(p)
+                else (if (id in display.dock) geo.dockHitRect(tl) else geo.cellHitRect(tl)).contains(p)
             }?.let { return Hit.Icon(it.first, it.second) }
             if (!model.editing && geo.pillRect.contains(p)) return Hit.Pill
             if (model.editing && geo.pillRect.contains(p)) return Hit.PageDots // iOS: dots in edit mode → page overview

@@ -142,6 +142,17 @@ class HomeGeometry(
         return Rect(iconTopLeft.x - padX, iconTopLeft.y, iconTopLeft.x + icon + padX, bottom)
     }
 
+    /**
+     * Hit area of a dock icon. iPad layout: as wide as the dock pitch — the grid cell is far wider there, the areas of
+     * neighbouring dock icons would overlap and a tap would open the app left of the one touched.
+     */
+    fun dockHitRect(iconTopLeft: Offset): Rect {
+        if (!pad) return cellHitRect(iconTopLeft)
+        val padX = (px(dockPitchPt) - icon) / 2
+        val d = dockRect
+        return Rect(iconTopLeft.x - padX, d.top, iconTopLeft.x + icon + padX, d.bottom)
+    }
+
     // ── Widgets ───────────────────────────────────────────────────────────────
     /** Edge length of a widget with [cols]×[rows] cells (small 164, wide 349.33; height 4 rows = 2·164 + row gap). */
     fun widgetSize(cols: Int, rows: Int): Size {

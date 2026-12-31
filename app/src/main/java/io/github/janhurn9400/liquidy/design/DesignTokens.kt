@@ -21,9 +21,9 @@ object DesignTokens {
     val gridColPitch = dpToken("T-GRID-COLPITCH", "Column pitch centre-to-centre", "Grid", 92.67f, 60f, 120f)
     val gridTop = dpToken("T-GRID-TOP", "Top of row 1", "Grid", 90f, 40f, 160f)
     val gridRowPitch = dpToken("T-GRID-ROWPITCH", "Row pitch", "Grid", 100.33f, 70f, 130f)
-    // Phone 4×6, tablet (iPad layout) 6×4 — both 24 cells per page
+    // Phone 4×6 (24 cells per page), tablet (iPad layout) 6×5 (30)
     val GRID_COLUMNS: Int get() = if (io.github.janhurn9400.liquidy.data.FoldableStyle.pad) 6 else 4 // T-GRID-COLS
-    val GRID_ROWS: Int get() = if (io.github.janhurn9400.liquidy.data.FoldableStyle.pad) 4 else 6    // T-GRID-ROWS
+    val GRID_ROWS: Int get() = if (io.github.janhurn9400.liquidy.data.FoldableStyle.pad) 5 else 6    // T-GRID-ROWS
     // iPad layout [ESTIMATED]
     const val PAD_SIDE_SHARE = 0.075f      // T-PAD.side: outer margin ÷ width
     const val PAD_GRID_TOP = 76f           // T-PAD.top: top of the first icon row
