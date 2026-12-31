@@ -371,7 +371,7 @@ private class CcGrid(screenWpt: Float, val duo: Boolean, unfolded: Boolean) {
     val gy = if (duo) CcLayout.DUO_GAP else DesignTokens.ccGapY.value
     val width = 4 * cell + 3 * gx
     val left = when { !duo -> (screenWpt - width) / 2; unfolded -> screenWpt - CcLayout.DUO_OPEN_GRID_FROM_RIGHT; else -> CcLayout.DUO_FOLDED_GRID_LEFT }
-    val top = when { !duo -> DesignTokens.ccTop.value; unfolded -> CcLayout.DUO_OPEN_TOP; else -> CcLayout.DUO_FOLDED_TOP }
+    val top = when { !duo && io.github.janhurn9400.liquidy.data.FoldableStyle.pad -> DesignTokens.PAD_CC_TOP; !duo -> DesignTokens.ccTop.value; unfolded -> CcLayout.DUO_OPEN_TOP; else -> CcLayout.DUO_FOLDED_TOP }
     val centerX get() = left + width / 2
     /** Rows per page and the height of one page (pt). */
     val rows get() = CcLayout.EDIT_ROWS
@@ -412,8 +412,25 @@ private fun Modifier.at(r: PtRect) = this
     .requiredSize(r.w.dp, r.h.dp)
 
 /** Full-screen Control Center over the (blurred) home screen. */
+/** Tablet: the whole panel is drawn larger (as far as its pages still fit the height); phones / Duo unchanged. */
 @Composable
 fun ControlCenter(model: ControlCenterModel, density: Float, screenW: Float, screenH: Float,
+                  duo: Boolean = false, unfolded: Boolean = false, statusColumnX: Float = 0f,
+                  drawBackdrop: (DrawScope.() -> Unit)? = null, statusBase: Color = Color.White,
+                  statusStartScale: Float = 1f, statusStartShiftY: Float = 0f, statusStartShiftX: Float = 0f) {
+    val pad = !duo && io.github.janhurn9400.liquidy.data.FoldableStyle.pad
+    val k = if (pad) minOf(DesignTokens.PAD_CC_SCALE, screenH / density / DesignTokens.PAD_CC_HEIGHT,
+        screenW / density / DesignTokens.PAD_CC_WIDTH).coerceAtLeast(1f) else 1f
+    val current = androidx.compose.ui.platform.LocalDensity.current
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(current.density * k, current.fontScale)) {
+        ControlCenterPanel(model, density * k, screenW, screenH, duo, unfolded, statusColumnX, drawBackdrop, statusBase,
+            statusStartScale, statusStartShiftY, statusStartShiftX)
+    }
+}
+
+@Composable
+private fun ControlCenterPanel(model: ControlCenterModel, density: Float, screenW: Float, screenH: Float,
                   /** iPhone Duo style (foldable), [unfolded] = two pages; [statusColumnX] = centre of the right column (px). */
                   duo: Boolean = false, unfolded: Boolean = false, statusColumnX: Float = 0f,
                   /** Duo unfolded: draws wallpaper + home content — only the right page gets blurred behind the panel. */

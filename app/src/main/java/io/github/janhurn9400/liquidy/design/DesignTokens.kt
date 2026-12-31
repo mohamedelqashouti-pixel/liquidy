@@ -35,6 +35,10 @@ object DesignTokens {
     const val PAD_DOCK_SLOTS = 10          // T-PAD.dockSlots: most apps in the tablet dock
     const val PAD_DOCK_ICON = 72f          // T-PAD.dockIcon: larger than the grid icons
     const val PAD_DOCK_MIN_GAP = 6f        // T-PAD.dockGap: icons shrink on narrow screens to keep this gap
+    const val PAD_CC_SCALE = 1.3f          // T-PAD.cc: Control Center enlargement on tablets
+    const val PAD_CC_HEIGHT = 640f         // T-PAD.ccH: height (pt at 100 %) the panel needs
+    const val PAD_CC_WIDTH = 480f          // T-PAD.ccW
+    const val PAD_CC_TOP = 108f            // T-PAD.ccTop: first module row
     /** Columns of an expanded App Library category (not the home grid). */
     const val LIB_CAT_COLUMNS = 4
 
