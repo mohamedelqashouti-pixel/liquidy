@@ -5,6 +5,9 @@ on:
     branches: [ipad-layout]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -25,3 +28,10 @@ jobs:
         with:
           name: liquidy-ipad-apk
           path: app/build/outputs/apk/release/app-release.apk
+      # A release gives a direct download link (no login, no zip)
+      - name: Publish APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk liquidy-ipad.apk
+          gh release create "ipad-${{ github.run_number }}" liquidy-ipad.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Liquidy iPad ${{ github.run_number }}" --notes "Tablet build. Untested on a device."
