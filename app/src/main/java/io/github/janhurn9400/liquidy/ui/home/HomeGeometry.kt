@@ -219,7 +219,9 @@ class HomeGeometry(
      * otherwise equal. Everything that shows a dock item or starts from it (drawing, folder open/close, context menu,
      * app launch/return, dragging) uses this value.
      */
-    val dockIconScale: Float get() = if (duo) DUO_DOCK_ICON / DesignTokens.iconSize.value else 1f
+    val dockIconScale: Float get() = if (duo) DUO_DOCK_ICON / DesignTokens.iconSize.value
+        else if (pad) minOf(DesignTokens.PAD_DOCK_ICON, dockPitchPt - DesignTokens.PAD_DOCK_MIN_GAP) / DesignTokens.iconSize.value
+        else 1f
 
     /** Visible icon area of an item with cell top-left [topLeft]; shrunk around the icon centre in the dock. */
     fun iconRect(topLeft: Offset, inDock: Boolean): Rect {
@@ -257,12 +259,11 @@ class HomeGeometry(
         return ((x - first) / pitch).toInt().coerceIn(0, count)
     }
 
-    private val dockPitchPt get() = if (pad) DesignTokens.PAD_DOCK_PITCH else DesignTokens.dockIconPitch.value
-
-    /** iPad: how many apps fit into the dock (up to PAD_DOCK_SLOTS, fewer on narrow tablets). */
-    val padDockCapacity: Int
-        get() = ((wPt - 2 * DesignTokens.dockSideInset.value - 2 * DesignTokens.PAD_DOCK_PADDING) / DesignTokens.PAD_DOCK_PITCH).toInt()
-            .coerceIn(DesignTokens.DOCK_SLOTS, DesignTokens.PAD_DOCK_SLOTS)
+    /** Width (pt) the dock icons may use on the tablet. */
+    private val padDockRoom get() = wPt - 2 * DesignTokens.dockSideInset.value - 2 * DesignTokens.PAD_DOCK_PADDING
+    // portrait with many apps: the pitch (and with it the icons, dockIconScale) gets smaller instead of hiding apps
+    private val dockPitchPt get() = if (pad) minOf(DesignTokens.PAD_DOCK_PITCH, padDockRoom / dockCount.coerceAtLeast(1))
+        else DesignTokens.dockIconPitch.value
 
     // ── Pill ──────────────────────────────────────────────────────────────────
     val pillTop: Float get() = dockRect.top - px(DesignTokens.pillGapToDock.value + DesignTokens.pillHeight.value)

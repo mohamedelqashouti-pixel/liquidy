@@ -165,8 +165,25 @@ object SystemControls {
      * opens Android's own panel or settings page for it (what every unrooted control-center app does).
      */
     private fun flip(c: Context, state: androidx.compose.runtime.MutableState<Boolean>, fallback: String?, cmd: (Boolean) -> String) {
+        if (openPageOnPad(c, fallback)) return
         val on = !state.value
         if (Privileged.run(cmd(on))) { state.value = on; recheck(c) } else openSystem(c, fallback)
+    }
+
+    /**
+     * Tablet: a tap never switches — it opens the full settings page (enter, change, leave) instead of Android's
+     * small panel. False on phones / foldables, where the switch behaves as before.
+     */
+    private fun openPageOnPad(c: Context, action: String?): Boolean {
+        if (!FoldableStyle.pad || action == null) return false
+        val page = when (action) {
+            Settings.Panel.ACTION_WIFI -> Settings.ACTION_WIFI_SETTINGS
+            Settings.Panel.ACTION_INTERNET_CONNECTIVITY -> Settings.ACTION_NETWORK_OPERATOR_SETTINGS
+            Settings.Panel.ACTION_NFC -> Settings.ACTION_NFC_SETTINGS
+            else -> action
+        }
+        openSystem(c, page, Settings.ACTION_WIRELESS_SETTINGS)
+        return true
     }
 
     /** Opens a system panel/settings action, the first that exists. */
@@ -194,12 +211,14 @@ object SystemControls {
     fun toggleBatterySaver(c: Context) = flip(c, batterySaver, Settings.ACTION_BATTERY_SAVER_SETTINGS) { "cmd power set-mode ${if (it) 1 else 0}" }
     // "Unlock once" (SecureSettings) switches these two directly, without root / Shizuku running
     fun toggleLocation(c: Context) {
+        if (openPageOnPad(c, Settings.ACTION_LOCATION_SOURCE_SETTINGS)) return
         if (SecureSettings.setLocation(c, !location.value)) { location.value = !location.value; recheck(c); return }
         flip(c, location, Settings.ACTION_LOCATION_SOURCE_SETTINGS) { "cmd location set-location-enabled $it" }
     }
     fun toggleNfc(c: Context) { if (hasNfc.value) flip(c, nfc, Settings.Panel.ACTION_NFC) { "svc nfc ${if (it) "enable" else "disable"}" } }
     fun toggleDataSaver(c: Context) = flip(c, dataSaver, ACTION_DATA_SAVER) { "cmd netpolicy set restrict-background $it" }
     fun toggleNightLight(c: Context) {
+        if (openPageOnPad(c, ACTION_NIGHT_LIGHT)) return
         val on = !nightLight.value
         if (SecureSettings.putInt(c, "night_display_activated", if (on) 1 else 0)) { nightLight.value = on; recheck(c); return }
         flip(c, nightLight, ACTION_NIGHT_LIGHT) { "settings put secure night_display_activated ${if (it) 1 else 0}" }
@@ -207,6 +226,7 @@ object SystemControls {
 
     /** DND: public API with "Do Not Disturb" access (the user grants it once); else root/Shizuku; else that settings page. */
     fun toggleDnd(c: Context) {
+        if (openPageOnPad(c, ACTION_ZEN_MODE)) return
         val on = !dnd.value
         val nm = c.getSystemService(android.app.NotificationManager::class.java)
         val ok = nm?.isNotificationPolicyAccessGranted == true && runCatching {
@@ -217,6 +237,7 @@ object SystemControls {
     }
 
     fun toggleSilent(c: Context) {
+        if (openPageOnPad(c, Settings.ACTION_SOUND_SETTINGS)) return
         val on = !silent.value
         val am = c.getSystemService(AudioManager::class.java)
         val mode = if (on) AudioManager.RINGER_MODE_VIBRATE else AudioManager.RINGER_MODE_NORMAL
@@ -298,5 +319,6 @@ object SystemControls {
     // settings pages without a public constant (all exist in AOSP Settings)
     private const val ACTION_DARK_THEME = "android.settings.DARK_THEME_SETTINGS"
     private const val ACTION_DATA_SAVER = "android.settings.DATA_SAVER_SETTINGS"
+    private const val ACTION_ZEN_MODE = "android.settings.ZEN_MODE_SETTINGS"
     private const val ACTION_NIGHT_LIGHT = "android.settings.NIGHT_DISPLAY_SETTINGS"
 }

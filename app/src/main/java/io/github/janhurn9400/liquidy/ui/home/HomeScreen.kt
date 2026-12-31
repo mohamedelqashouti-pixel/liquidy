@@ -229,7 +229,7 @@ fun HomeScreen(
         // Dock slots: Duo with "More Apps in Dock" as many as fit into the right column, otherwise 4 like iOS
         // iPad layout: the dock takes more apps and grows with them
         model.dockMax = if (geo.duo && io.github.janhurn9400.liquidy.data.FoldableStyle.moreDockApps) geo.duoDockCapacity
-            else if (!geo.duo && io.github.janhurn9400.liquidy.data.FoldableStyle.pad) geo.padDockCapacity
+            else if (!geo.duo && io.github.janhurn9400.liquidy.data.FoldableStyle.pad) DesignTokens.PAD_DOCK_SLOTS
             else DesignTokens.DOCK_SLOTS
         // Duo: dock glass grows/shrinks with the same spring as the reflowing icons (M-REFLOW) instead of jumping
         val dockSlots = remember { androidx.compose.animation.core.Animatable(model.display.dock.size.toFloat()) }
@@ -933,7 +933,7 @@ fun HomeScreen(
             if (key != model.drag?.key) key(key) {
                 IconSlot(model, key, Container.Dock, geo.dockPosition(i, display.dock.size), pager, geo::pageShift, density) {
                     // Duo: dock icons smaller than the grid (≈ 48 instead of 60 pt, lots of glass around) [MEASURED] 21:29, 44 s
-                    if (geo.duo) Box(Modifier.graphicsLayer {
+                    if (geo.dockIconScale != 1f) Box(Modifier.graphicsLayer {
                         val sc = geo.dockIconScale; scaleX = sc; scaleY = sc
                         transformOrigin = TransformOrigin(0.5f, DesignTokens.iconSize.value / 2 / (size.height / density))
                     }) { Item(key, showLabel = false) } else Item(key, showLabel = false)

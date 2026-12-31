@@ -30,9 +30,11 @@ object DesignTokens {
     const val PAD_ROW_TO_COL = 1.35f       // T-PAD.rowCap: max. row pitch ÷ column pitch
     const val PAD_GRID_BOTTOM_ROOM = 34f   // T-PAD.bottom: label + gap above the search pill
     const val PAD_DOCK_PADDING = 8f        // T-PAD.dock: dock glass beyond the icon slots, per side
-    const val PAD_DOCK_PITCH = 80f         // T-PAD.dockPitch: icons sit closer together than on the phone
-    const val PAD_DOCK_HEIGHT = 90f        // T-PAD.dockH
-    const val PAD_DOCK_SLOTS = 8           // T-PAD.dockSlots: most apps in the tablet dock
+    const val PAD_DOCK_PITCH = 88f         // T-PAD.dockPitch: icons sit closer together than on the phone
+    const val PAD_DOCK_HEIGHT = 102f       // T-PAD.dockH
+    const val PAD_DOCK_SLOTS = 10          // T-PAD.dockSlots: most apps in the tablet dock
+    const val PAD_DOCK_ICON = 72f          // T-PAD.dockIcon: larger than the grid icons
+    const val PAD_DOCK_MIN_GAP = 6f        // T-PAD.dockGap: icons shrink on narrow screens to keep this gap
     /** Columns of an expanded App Library category (not the home grid). */
     const val LIB_CAT_COLUMNS = 4
 

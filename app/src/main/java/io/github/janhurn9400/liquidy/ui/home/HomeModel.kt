@@ -928,7 +928,7 @@ class HomeModel(
             widgets = saved.widgets
             today = saved.today?.filter { it in saved.widgets } ?: defaultToday()
             fun keep(id: String) = appKeyOf(id) in valid || id in folders || (id in widgets && id !in today) || GridPlacement.isGap(id)
-            dock = saved.dock.filter(::keep).take(DUO_DOCK_SLOTS_LIMIT) // "More Apps in Dock": at most dockMax are shown
+            dock = saved.dock.filter(::keep).take(maxOf(DUO_DOCK_SLOTS_LIMIT, DesignTokens.PAD_DOCK_SLOTS)) // "More Apps in Dock": at most dockMax are shown
             hidden = saved.hidden.filter { it in valid }.toSet()
             dock = dock.filterNot(::isWidget)
             val p = saved.pages.map { GridPlacement.trim(it.filter(::keep)) }.filterNot(GridPlacement::isBlank).toMutableList()
