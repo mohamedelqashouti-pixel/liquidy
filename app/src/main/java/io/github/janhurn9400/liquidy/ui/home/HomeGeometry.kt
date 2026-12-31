@@ -87,8 +87,21 @@ class HomeGeometry(
     val duoDotsHomeX: Float get() = px(openCenter)
     val duoDotsTodayX: Float get() = px(rightGridCenter)
 
-    private val colPitch get() = if (unfolded) openColPitch else if (duo) DUO_COL_PITCH else DesignTokens.gridColPitch.value
-    private val rowPitch get() = if (duo) DUO_ROW_PITCH else DesignTokens.gridRowPitch.value
+    /** Tablet: iPad layout — the same shapes as on the phone, spread over a wider grid. */
+    private val pad get() = !duo && io.github.janhurn9400.liquidy.data.FoldableStyle.pad
+    private val padColPitch get() = (wPt * (1 - 2 * DesignTokens.PAD_SIDE_SHARE) - DesignTokens.iconSize.value) / (DesignTokens.GRID_COLUMNS - 1)
+    /** Height (pt) between the grid top and the search pill that the rows may use. */
+    private val padRoom get() = pillTop / density - DesignTokens.PAD_GRID_TOP - DesignTokens.iconSize.value - DesignTokens.PAD_GRID_BOTTOM_ROOM
+    private val padRowPitch get() = minOf(padRoom / (DesignTokens.GRID_ROWS - 1), padColPitch * DesignTokens.PAD_ROW_TO_COL)
+    /** Left / top of the first icon (pt), phone and iPad layout. */
+    private val flatLeft get() = if (pad) wPt * DesignTokens.PAD_SIDE_SHARE else DesignTokens.gridSide.value
+    private val flatTop get() = if (pad) DesignTokens.PAD_GRID_TOP + (padRoom - padRowPitch * (DesignTokens.GRID_ROWS - 1)).coerceAtLeast(0f) / 2
+        else DesignTokens.gridTop.value
+    /** iPad: edge of a small widget (square like on the phone), from the tighter of the two pitches. */
+    private val padSmall get() = minOf(padColPitch, padRowPitch) + DesignTokens.iconSize.value
+
+    private val colPitch get() = if (unfolded) openColPitch else if (duo) DUO_COL_PITCH else if (pad) padColPitch else DesignTokens.gridColPitch.value
+    private val rowPitch get() = if (duo) DUO_ROW_PITCH else if (pad) padRowPitch else DesignTokens.gridRowPitch.value
     // Taller than the Duo (unfolded or folded) (e.g. Z Fold after matching the width, design/UiScale): grid vertically
     // centred in the extra space instead of sticking to the top
     private val row0 get() = DUO_ROW0 + ((height / density - if (unfolded) DUO_HEIGHT_PT else DUO_FOLDED_HEIGHT_PT) / 2f).coerceAtLeast(0f)
@@ -105,10 +118,7 @@ class HomeGeometry(
         val col = slot % DesignTokens.GRID_COLUMNS
         val row = slot / DesignTokens.GRID_COLUMNS
         if (duo) return Offset(px(firstColCenter + colPitch * col) - icon / 2, px(row0 + rowPitch * row) - icon / 2)
-        return Offset(
-            px(DesignTokens.gridSide.value + DesignTokens.gridColPitch.value * col),
-            px(DesignTokens.gridTop.value + DesignTokens.gridRowPitch.value * row),
-        )
+        return Offset(px(flatLeft + colPitch * col), px(flatTop + rowPitch * row))
     }
 
     /** Nearest slot to the icon centre [center] (page-local); limited to [count] (= behind the last icon). */
@@ -118,9 +128,9 @@ class HomeGeometry(
             val r = ((center.y - px(row0)) / px(rowPitch)).roundToInt().coerceIn(0, DesignTokens.GRID_ROWS - 1)
             return (r * DesignTokens.GRID_COLUMNS + c).coerceAtMost(count)
         }
-        val col = ((center.x - px(DesignTokens.gridSide.value) - icon / 2) / px(DesignTokens.gridColPitch.value))
+        val col = ((center.x - px(flatLeft) - icon / 2) / px(colPitch))
             .roundToInt().coerceIn(0, DesignTokens.GRID_COLUMNS - 1)
-        val row = ((center.y - px(DesignTokens.gridTop.value) - icon / 2) / px(DesignTokens.gridRowPitch.value))
+        val row = ((center.y - px(flatTop) - icon / 2) / px(rowPitch))
             .roundToInt().coerceIn(0, DesignTokens.GRID_ROWS - 1)
         return (row * DesignTokens.GRID_COLUMNS + col).coerceAtMost(count)
     }
@@ -128,7 +138,7 @@ class HomeGeometry(
     /** Hit area of a cell: icon plus label area below it. */
     fun cellHitRect(iconTopLeft: Offset): Rect {
         val padX = (px(colPitch) - icon) / 2
-        val bottom = iconTopLeft.y + px(rowPitch) - padX
+        val bottom = iconTopLeft.y + px(rowPitch) - if (pad) minOf(padX, (px(rowPitch) - icon) / 2) else padX
         return Rect(iconTopLeft.x - padX, iconTopLeft.y, iconTopLeft.x + icon + padX, bottom)
     }
 
@@ -140,6 +150,11 @@ class HomeGeometry(
             val h = if (rows >= 4) small + 2 * rowPitch else small
             return Size(px(w), px(h))
         }
+        if (pad) {
+            val w = if (cols >= 4) 2 * colPitch + padSmall else padSmall
+            val h = if (rows >= 4) padSmall + 2 * rowPitch else padSmall
+            return Size(px(w), px(h))
+        }
         val w = if (cols >= 4) DesignTokens.widgetWide.value else DesignTokens.widgetSmall.value
         val h = if (rows >= 4) 2 * DesignTokens.widgetSmall.value + (2 * DesignTokens.gridRowPitch.value - DesignTokens.widgetSmall.value)
             else DesignTokens.widgetSmall.value
@@ -148,6 +163,7 @@ class HomeGeometry(
 
     /** Widget top-left relative to the icon top-left of its first cell. */
     val widgetOffset: Offset get() = if (duo) Offset(-(px(small - colPitch) - icon) / 2, -(px(small - rowPitch) - icon) / 2 + px(DUO_WIDGET_DY))
+        else if (pad) Offset(-(px(padSmall - colPitch) - icon) / 2, px(DesignTokens.widgetTopOffset.value))
         else Offset(-px(DesignTokens.widgetOverhang.value), px(DesignTokens.widgetTopOffset.value))
 
     fun widgetRect(cellTopLeft: Offset, cols: Int, rows: Int) = Rect(cellTopLeft + widgetOffset, widgetSize(cols, rows))
@@ -172,6 +188,10 @@ class HomeGeometry(
         // iPhone: 17 pt gap (there without a home bar on the home screen). Android always shows the gesture bar →
         // dock at least DOCK_ABOVE_NAV pt above it, otherwise the bar sticks to the dock
         val bottom = height - maxOf(px(DesignTokens.dockBottomInset.value), navBarPx + px(DOCK_ABOVE_NAV))
+        if (pad) { // iPad: the dock hugs its icons, centred
+            val w = px(DesignTokens.dockIconPitch.value * slots.coerceAtLeast(1f) + 2 * DesignTokens.PAD_DOCK_PADDING)
+            return Rect((width - w) / 2, bottom - h, (width + w) / 2, bottom)
+        }
         return Rect(side, bottom - h, width - side, bottom)
     }
 

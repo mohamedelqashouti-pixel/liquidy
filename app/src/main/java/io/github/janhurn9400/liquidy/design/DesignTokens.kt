@@ -21,8 +21,17 @@ object DesignTokens {
     val gridColPitch = dpToken("T-GRID-COLPITCH", "Column pitch centre-to-centre", "Grid", 92.67f, 60f, 120f)
     val gridTop = dpToken("T-GRID-TOP", "Top of row 1", "Grid", 90f, 40f, 160f)
     val gridRowPitch = dpToken("T-GRID-ROWPITCH", "Row pitch", "Grid", 100.33f, 70f, 130f)
-    const val GRID_COLUMNS = 4 // T-GRID-COLS
-    const val GRID_ROWS = 6    // T-GRID-ROWS
+    // Phone 4×6, tablet (iPad layout) 6×4 — both 24 cells per page
+    val GRID_COLUMNS: Int get() = if (io.github.janhurn9400.liquidy.data.FoldableStyle.pad) 6 else 4 // T-GRID-COLS
+    val GRID_ROWS: Int get() = if (io.github.janhurn9400.liquidy.data.FoldableStyle.pad) 4 else 6    // T-GRID-ROWS
+    // iPad layout [ESTIMATED]
+    const val PAD_SIDE_SHARE = 0.075f      // T-PAD.side: outer margin ÷ width
+    const val PAD_GRID_TOP = 76f           // T-PAD.top: top of the first icon row
+    const val PAD_ROW_TO_COL = 1.35f       // T-PAD.rowCap: max. row pitch ÷ column pitch
+    const val PAD_GRID_BOTTOM_ROOM = 34f   // T-PAD.bottom: label + gap above the search pill
+    const val PAD_DOCK_PADDING = 8f        // T-PAD.dock: dock glass beyond the icon slots, per side
+    /** Columns of an expanded App Library category (not the home grid). */
+    const val LIB_CAT_COLUMNS = 4
 
     // ── Label (T-LABEL-*) ────────────────────────────────────────────────────────
     // Baseline relative to the icon top [MEASURED]; font size such that "FaceTime" is ≈ 53 pt wide [DERIVED]

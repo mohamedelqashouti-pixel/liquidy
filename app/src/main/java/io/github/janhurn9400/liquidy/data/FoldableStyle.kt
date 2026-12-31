@@ -20,6 +20,10 @@ object FoldableStyle {
     private var tabletPortrait by mutableStateOf(false)
     val duoStyle: Boolean get() = chosen && !tabletPortrait
 
+    /** Tablet (not a foldable): the iPad layout (wider grid, centred dock). Set in [load], before the layout is built. */
+    var pad = false
+        private set
+
     /** Set by MainActivity on every size change. */
     fun updateWindow(c: Context, widthPx: Int, heightPx: Int) { tabletPortrait = isTablet(c) && heightPx > widthPx }
 
@@ -28,8 +32,8 @@ object FoldableStyle {
     /** Tablet: smallest screen width ≥ 600 dp (Android's threshold for "large screens"). */
     fun isTablet(c: Context): Boolean = c.resources.configuration.smallestScreenWidthDp >= 600 && !isFoldable(c)
 
-    /** Duo style possible: foldables and tablets (two pages side by side in landscape). */
-    fun supportsDuo(c: Context): Boolean = isFoldable(c) || isTablet(c)
+    /** Duo style possible: foldables only. Tablets use the iPad layout ([pad]). */
+    fun supportsDuo(c: Context): Boolean = isFoldable(c)
 
     /** Own extension (not like on the Duo): the vertical dock takes more than 4 apps, as many as fit into the column. */
     var moreDockApps by mutableStateOf(false)
@@ -37,7 +41,8 @@ object FoldableStyle {
 
     fun load(c: Context) {
         val prefs = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        chosen = supportsDuo(c) && prefs.getBoolean("duo", true) // preselected on foldables/tablets
+        pad = isTablet(c)
+        chosen = supportsDuo(c) && prefs.getBoolean("duo", true) // preselected on foldables
         moreDockApps = prefs.getBoolean("moreDock", false)
     }
 

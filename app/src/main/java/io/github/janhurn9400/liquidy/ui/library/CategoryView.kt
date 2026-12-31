@@ -61,8 +61,8 @@ fun CategoryView(model: HomeModel, open: OpenCategory, geo: LibraryGeometry, den
     val rowPitch = if (geo.duo) DUO_CAT_ROW_PITCH else DesignTokens.gridRowPitch.value
     val maxRows = if (geo.duo) ((hPt - DUO_CAT_MIN_TOP - DUO_CAT_TITLE_BLOCK - DUO_CAT_BOTTOM) / rowPitch).toInt().coerceAtLeast(1)
         else ((geo.height - DesignTokens.libCatGridTop.value * density) / (DesignTokens.gridRowPitch.value * density)).toInt().coerceAtLeast(1)
-    val shown = apps.take(DesignTokens.GRID_COLUMNS * maxRows)
-    val rows = ((shown.size + DesignTokens.GRID_COLUMNS - 1) / DesignTokens.GRID_COLUMNS).coerceAtLeast(1)
+    val shown = apps.take(DesignTokens.LIB_CAT_COLUMNS * maxRows)
+    val rows = ((shown.size + DesignTokens.LIB_CAT_COLUMNS - 1) / DesignTokens.LIB_CAT_COLUMNS).coerceAtLeast(1)
     val blockTop = ((hPt - (DUO_CAT_TITLE_BLOCK + rows * rowPitch)) / 2).coerceAtLeast(DUO_CAT_MIN_TOP)
     val titleBaseline = if (geo.duo) blockTop + DUO_CAT_TITLE_ASCENT else DesignTokens.libCatTitleBaseline.value
     val gridTop = if (geo.duo) titleBaseline + (DesignTokens.libCatGridTop.value - DesignTokens.libCatTitleBaseline.value) else DesignTokens.libCatGridTop.value
@@ -72,10 +72,11 @@ fun CategoryView(model: HomeModel, open: OpenCategory, geo: LibraryGeometry, den
     // Duo: pitch 88 pt, margin 65 pt for a 448 pt column; on narrower columns reduce the margin first, then the pitch
     val colPt = geo.columnWidth / density
     val pitch = if (geo.duo) minOf(DUO_CAT_PITCH, (colPt - 2 * DUO_CAT_MIN_SIDE - DesignTokens.iconSize.value) / 3) else DesignTokens.gridColPitch.value
-    val side = if (geo.duo) minOf(DUO_CAT_SIDE, (colPt - 3 * pitch - DesignTokens.iconSize.value) / 2) else DesignTokens.gridSide.value
+    val side = if (geo.duo) minOf(DUO_CAT_SIDE, (colPt - 3 * pitch - DesignTokens.iconSize.value) / 2) else if (io.github.janhurn9400.liquidy.data.FoldableStyle.pad) (colPt - 3 * pitch - DesignTokens.iconSize.value) / 2
+        else DesignTokens.gridSide.value
     fun gridTopLeft(k: Int) = Offset(
-        originX + (side + pitch * (k % DesignTokens.GRID_COLUMNS)) * density,
-        (gridTop + rowPitch * (k / DesignTokens.GRID_COLUMNS)) * density,
+        originX + (side + pitch * (k % DesignTokens.LIB_CAT_COLUMNS)) * density,
+        (gridTop + rowPitch * (k / DesignTokens.LIB_CAT_COLUMNS)) * density,
     )
     /** Content → screen coordinate incl. scroll on open and the App Library's current shrink. */
     fun libToScreen(p: Offset): Offset {

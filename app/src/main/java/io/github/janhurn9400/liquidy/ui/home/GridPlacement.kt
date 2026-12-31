@@ -9,8 +9,8 @@ import io.github.janhurn9400.liquidy.design.DesignTokens
  * cell = row · columns + column.
  */
 object GridPlacement {
-    private const val COLS = DesignTokens.GRID_COLUMNS
-    private const val ROWS = DesignTokens.GRID_ROWS
+    private val COLS get() = DesignTokens.GRID_COLUMNS
+    private val ROWS get() = DesignTokens.GRID_ROWS
     /** Multi-row widgets only in even rows (iOS). */
     private val rowPairs get() = !io.github.janhurn9400.liquidy.data.Quirks.freeWidgetRows
 

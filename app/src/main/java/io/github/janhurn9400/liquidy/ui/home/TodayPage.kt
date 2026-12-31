@@ -48,7 +48,9 @@ object TodayLayout {
         val unit = (geo.widgetSize(2, 2).height / density + gap) * density
         // folded: centred in the space left of the dock (otherwise the wide widget reaches into the dock) [MEASURED 19:07, ≈ 25 pt margin]
         val avail = if (geo.unfolded) DUO_TODAY_PAGE else geo.duoDockLeftPt
-        val side = (if (geo.duo) (avail - geo.widgetSize(4, 2).width / density) / 2 else DesignTokens.todaySide.value) * density
+        val side = (if (geo.duo) (avail - geo.widgetSize(4, 2).width / density) / 2
+            else if (io.github.janhurn9400.liquidy.data.FoldableStyle.pad) (geo.width - geo.widgetSize(4, 2).width) / density / 2 // iPad: centred
+            else DesignTokens.todaySide.value) * density
         val colX = floatArrayOf(side, side + (small + colGap) * density)
         val top = (if (geo.duo) DUO_TODAY_TOP else DesignTokens.todayTop.value) * density
         return keys.map { k ->

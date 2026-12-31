@@ -65,7 +65,12 @@ class LibraryGeometry(private val density: Float, val width: Float, val height: 
     }
     private val colPt get() = columnWidth / density
     /** Side margin of the tiles: 65.5 pt for a 448 pt column, proportionally on narrower columns (min. 20 pt). */
-    val side get() = if (duo) px((DUO_LIB_SIDE * colPt / DUO_LIB_WIDTH).coerceIn(20f, DUO_LIB_SIDE)) else px(DesignTokens.libSide.value)
+    val side get() = if (duo) px((DUO_LIB_SIDE * colPt / DUO_LIB_WIDTH).coerceIn(20f, DUO_LIB_SIDE))
+        else if (tablet) (width - tileColumns * tile - (tileColumns - 1) * gap) / 2
+        else px(DesignTokens.libSide.value)
+    private val tablet get() = !duo && io.github.janhurn9400.liquidy.data.FoldableStyle.pad
+    /** Tablet: as many phone-sized tiles side by side as fit (3 or 4). */
+    private val tileColumns get() = if (tablet) (width / density / PAD_LIB_COLUMN_PT).toInt().coerceIn(3, 4) else 2
     /** Duo list/search field: column x values relative to the right column edge (measured at 448 pt). */
     val duoFieldRight get() = colPt - (DUO_LIB_WIDTH - 338f)
     val duoCloseX get() = colPt - (DUO_LIB_WIDTH - 375f)
@@ -73,7 +78,7 @@ class LibraryGeometry(private val density: Float, val width: Float, val height: 
     val gap get() = if (duo) px(DUO_LIB_GAP) else px(DesignTokens.libGap.value)
     val pad get() = px(DesignTokens.libTilePadding.value)
     val iconGap get() = px(DesignTokens.libTileIconGap.value)
-    val tile get() = (columnWidth - 2 * side - gap) / 2
+    val tile: Float get() = if (tablet) px(PAD_LIB_TILE_PT) else (columnWidth - 2 * side - gap) / 2
     val quadrant get() = (tile - 2 * pad - iconGap) / 2
     val mini get() = px(DesignTokens.libMini.value)
     val miniGap get() = px(DesignTokens.libMiniGap.value)
@@ -88,8 +93,8 @@ class LibraryGeometry(private val density: Float, val width: Float, val height: 
         }
 
     fun tileTopLeft(i: Int) = Offset(
-        side + (i % 2) * (tile + gap),
-        gridTop + (i / 2) * px(DesignTokens.libRowPitch.value),
+        side + (i % tileColumns) * (tile + gap),
+        gridTop + (i / tileColumns) * px(DesignTokens.libRowPitch.value),
     )
 
     private val gridTop get() = if (duo) px(DUO_LIB_GRID_TOP) else px(DesignTokens.libGridTop.value)
@@ -108,13 +113,15 @@ class LibraryGeometry(private val density: Float, val width: Float, val height: 
     }
 
     fun contentHeight(tiles: Int): Float {
-        val rows = (tiles + 1) / 2
+        val rows = (tiles + tileColumns - 1) / tileColumns
         return gridTop + rows * px(DesignTokens.libRowPitch.value)
     }
 
     fun maxScroll(tiles: Int) = (contentHeight(tiles) - height).coerceAtLeast(0f)
 }
 
+private const val PAD_LIB_TILE_PT = 170f     // tablet: tile edge like on the phone [ESTIMATED]
+private const val PAD_LIB_COLUMN_PT = 240f   // tablet: width per tile column incl. margins [ESTIMATED]
 private const val DUO_LIB_WIDTH = 448f       // reference column width (Duo)
 private const val DUO_LIB_LEFT_SHARE = 0.4711f // = HomeGeometry DUO_SIDE_SHARE
 private const val DUO_LIB_DOCK_FROM_RIGHT = 47f

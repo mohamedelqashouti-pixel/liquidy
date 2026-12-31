@@ -2033,7 +2033,7 @@ class HomeModel(
     fun isSystemApp(key: String) = apps[key]?.let { repository.isSystemApp(it) } ?: true
 
     companion object {
-        const val PER_PAGE = DesignTokens.GRID_COLUMNS * DesignTokens.GRID_ROWS
+        val PER_PAGE get() = DesignTokens.GRID_COLUMNS * DesignTokens.GRID_ROWS
         const val DOCK_MAX = DesignTokens.DOCK_SLOTS
         const val RECENTS_MAX = 8
         const val SMART_ROTATE_DELAY_MS = 700L

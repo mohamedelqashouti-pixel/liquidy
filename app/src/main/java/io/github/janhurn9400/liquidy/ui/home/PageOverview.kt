@@ -93,7 +93,7 @@ fun PageOverview(model: HomeModel, geo: HomeGeometry, density: Float, wallpaper:
     val regionH = regionW * cardHf / cardW
     val regionLeft = if (duo) geo.duoFolderCenterX(0f) - regionW / 2 else 0f
     val regionTop = if (duo) (DUO_ROW0_TOP - DUO_REGION_ABOVE) * density
-        else (DesignTokens.gridTop.value - REGION_ABOVE_GRID) * density // region top in px
+        else ((if (io.github.janhurn9400.liquidy.data.FoldableStyle.pad) DesignTokens.PAD_GRID_TOP else DesignTokens.gridTop.value) - REGION_ABOVE_GRID) * density // region top in px
     // Screen area of a page at original size: left half or (Duo unfolded) right half
     val full = Rect(Offset(regionLeft, regionTop), Size(regionW, regionH))
     val fullRight = full.translate(geo.pageShift(1f), 0f)
