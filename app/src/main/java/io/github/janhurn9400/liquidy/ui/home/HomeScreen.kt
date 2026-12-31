@@ -40,6 +40,8 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.input.pointer.pointerInput
 import io.github.janhurn9400.liquidy.glass.GlassTouch
+import io.github.janhurn9400.liquidy.glass.stretch
+import io.github.janhurn9400.liquidy.glass.glassPull
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -117,6 +119,8 @@ fun HomeScreen(
     val hapticView = androidx.compose.ui.platform.LocalView.current
     androidx.compose.runtime.SideEffect { model.haptic = { io.github.janhurn9400.liquidy.data.Haptics.tick(hapticView) } }
     val scope = rememberCoroutineScope()
+    // iPad layout: the whole dock is glass under the finger (M-GLASS-PULL); own instance so the search pill doesn't wobble along
+    val dockPull = remember { io.github.janhurn9400.liquidy.glass.GlassPull(scope) }
     val view = androidx.compose.ui.platform.LocalView.current
     val density = LocalDensity.current.density
     val display = model.display
@@ -913,9 +917,17 @@ fun HomeScreen(
                 val r = geo.dockRectFor(dockSlots.value)
                 val p = m.measure(androidx.compose.ui.unit.Constraints.fixed(r.width.roundToInt(), r.height.roundToInt()))
                 layout(p.width, p.height) { p.place(r.left.roundToInt(), r.top.roundToInt()) }
-            },
+            }.glassPull(androidx.compose.foundation.shape.RoundedCornerShape(DesignTokens.dockCorner.dp)) { dockPull },
         )
         }
+        // the icons stretch with the glass (plain x/y, about the same edge)
+        Box(Modifier.fillMaxSize().graphicsLayer {
+            val st = dockPull.stretch(density) ?: return@graphicsLayer
+            val r = geo.dockRect
+            transformOrigin = TransformOrigin((r.left + st.origin.pivotFractionX * r.width) / size.width,
+                (r.top + st.origin.pivotFractionY * r.height) / size.height)
+            scaleX = st.cx; scaleY = st.cy
+        }) {
         display.dock.forEachIndexed { i, key ->
             if (key != model.drag?.key) key(key) {
                 IconSlot(model, key, Container.Dock, geo.dockPosition(i, display.dock.size), pager, geo::pageShift, density) {
@@ -926,6 +938,7 @@ fun HomeScreen(
                     }) { Item(key, showLabel = false) } else Item(key, showLabel = false)
                 }
             }
+        }
         }
 
         } // end dock
@@ -1178,6 +1191,11 @@ fun HomeScreen(
                         val hit = hitTest(down.position)
                         // Liquid Glass search button/pill: holding and moving pulls the glass along (M-GLASS-PULL)
                         if (hit is Hit.Pill) { GlassTouch.bind(scope); GlassTouch.press(GLASS_PILL, arenaToWindow(down.position)) }
+                        // iPad dock: a finger sliding along it drags the glass instead of swiping the pages
+                        var onDock = !geo.duo && io.github.janhurn9400.liquidy.data.FoldableStyle.pad && !model.editing &&
+                            hit !is Hit.Pill && geo.dockRect.contains(down.position)
+                        var dockSlid = false
+                        if (onDock) dockPull.press(arenaToWindow(down.position) - dockPull.origin)
                                         val wasAnimating = pager.position.isRunning
                         if (wasAnimating) scope.launch { pager.position.stop() }
                         val tracker = VelocityTracker().apply { addPosition(down.uptimeMillis, down.position) }
@@ -1291,7 +1309,7 @@ fun HomeScreen(
                         }
 
                         while (true) {
-                            val waitForLongPress = mode == Mode.Pending && !longPressDone && !wasAnimating
+                            val waitForLongPress = mode == Mode.Pending && !longPressDone && !wasAnimating && !dockSlid
                             val event = if (waitForLongPress) {
                                 val libApp = hit is Hit.Library && hit.hit is io.github.janhurn9400.liquidy.ui.library.LibraryHit.App
                                 val hold = if ((hit is Hit.Icon || libApp) && !model.editing) Motion.ctxDelay.value else Motion.longPress.value
@@ -1300,6 +1318,7 @@ fun HomeScreen(
                             } else awaitPointerEvent()
                             if (event == null) {
                                 longPressDone = true
+                                if (onDock) { onDock = false; dockPull.release() } // the menu / edit mode takes over
                                 io.github.janhurn9400.liquidy.ui.widgets.AndroidWidgetTaps.cancel() // hold → launcher menu, no click in the widget
                                 when {
                                     hit is Hit.Icon && model.editing -> beginIconDrag(hit, down.position)
@@ -1336,7 +1355,19 @@ fun HomeScreen(
                                 }
                                 continue
                             }
-                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                            val change = event.changes.firstOrNull { it.id == down.id }
+                            if (change == null) { if (onDock) dockPull.release(); break }
+                            if (onDock) {
+                                val moved = change.position - down.position
+                                dockPull.drag(moved)
+                                if (!dockSlid && moved.getDistance() > slop) { dockSlid = true; releasePress(animated = true) }
+                                if (!change.pressed) dockPull.release()
+                                if (dockSlid) {
+                                    if (change.pressed) { change.consume(); continue }
+                                    if (wasAnimating) scope.launch { pager.settle() }
+                                    break
+                                }
+                            }
                             if (hit is Hit.Pill) {
                                 // the glass follows the finger instead of starting a page swipe; a release still on the glass taps it
                                 GlassTouch.drag(change.position - down.position)
