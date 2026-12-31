@@ -223,7 +223,10 @@ fun HomeScreen(
         /** Android blurs its own wallpaper behind the window (see "Wallpaper blur" below). */
         var useSystemWallpaperBlur by remember { androidx.compose.runtime.mutableStateOf(false) }
         // Dock slots: Duo with "More Apps in Dock" as many as fit into the right column, otherwise 4 like iOS
-        model.dockMax = if (geo.duo && io.github.janhurn9400.liquidy.data.FoldableStyle.moreDockApps) geo.duoDockCapacity else DesignTokens.DOCK_SLOTS
+        // iPad layout: the dock takes more apps and grows with them
+        model.dockMax = if (geo.duo && io.github.janhurn9400.liquidy.data.FoldableStyle.moreDockApps) geo.duoDockCapacity
+            else if (!geo.duo && io.github.janhurn9400.liquidy.data.FoldableStyle.pad) geo.padDockCapacity
+            else DesignTokens.DOCK_SLOTS
         // Duo: dock glass grows/shrinks with the same spring as the reflowing icons (M-REFLOW) instead of jumping
         val dockSlots = remember { androidx.compose.animation.core.Animatable(model.display.dock.size.toFloat()) }
         val dockSize = model.display.dock.size

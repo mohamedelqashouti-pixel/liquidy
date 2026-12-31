@@ -184,12 +184,12 @@ class HomeGeometry(
             return Rect(duoColumnX - w / 2, cy - h / 2, duoColumnX + w / 2, cy + h / 2)
         }
         val side = px(DesignTokens.dockSideInset.value)
-        val h = px(DesignTokens.dockHeight.value)
+        val h = px(if (pad) DesignTokens.PAD_DOCK_HEIGHT else DesignTokens.dockHeight.value)
         // iPhone: 17 pt gap (there without a home bar on the home screen). Android always shows the gesture bar →
         // dock at least DOCK_ABOVE_NAV pt above it, otherwise the bar sticks to the dock
         val bottom = height - maxOf(px(DesignTokens.dockBottomInset.value), navBarPx + px(DOCK_ABOVE_NAV))
         if (pad) { // iPad: the dock hugs its icons, centred
-            val w = px(DesignTokens.dockIconPitch.value * slots.coerceAtLeast(1f) + 2 * DesignTokens.PAD_DOCK_PADDING)
+            val w = px(dockPitchPt * slots.coerceAtLeast(1f) + 2 * DesignTokens.PAD_DOCK_PADDING)
             return Rect((width - w) / 2, bottom - h, (width + w) / 2, bottom)
         }
         return Rect(side, bottom - h, width - side, bottom)
@@ -223,7 +223,7 @@ class HomeGeometry(
             val cy = height * DUO_DOCK_CY + px(DUO_DOCK_PITCH) * (index - (count - 1) / 2f)
             return Offset(duoColumnX - icon / 2, cy - icon / 2)
         }
-        val pitch = px(DesignTokens.dockIconPitch.value)
+        val pitch = px(dockPitchPt)
         val cx = width / 2 + pitch * (index - (count - 1) / 2f)
         val d = dockRect
         return Offset(cx - icon / 2, d.top + (d.height - icon) / 2)
@@ -241,10 +241,17 @@ class HomeGeometry(
     }
 
     fun dockIndexAt(x: Float, count: Int): Int {
-        val pitch = px(DesignTokens.dockIconPitch.value)
+        val pitch = px(dockPitchPt)
         val first = width / 2 - pitch * count / 2f // count+1 slots when inserting
         return ((x - first) / pitch).toInt().coerceIn(0, count)
     }
+
+    private val dockPitchPt get() = if (pad) DesignTokens.PAD_DOCK_PITCH else DesignTokens.dockIconPitch.value
+
+    /** iPad: how many apps fit into the dock (up to PAD_DOCK_SLOTS, fewer on narrow tablets). */
+    val padDockCapacity: Int
+        get() = ((wPt - 2 * DesignTokens.dockSideInset.value - 2 * DesignTokens.PAD_DOCK_PADDING) / DesignTokens.PAD_DOCK_PITCH).toInt()
+            .coerceIn(DesignTokens.DOCK_SLOTS, DesignTokens.PAD_DOCK_SLOTS)
 
     // ── Pill ──────────────────────────────────────────────────────────────────
     val pillTop: Float get() = dockRect.top - px(DesignTokens.pillGapToDock.value + DesignTokens.pillHeight.value)
