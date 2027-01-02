@@ -123,6 +123,8 @@ fun WidgetPicker(onAdd: (WidgetSpec) -> Unit, onClose: () -> Unit) {
         }
         // two more faces, grouped with Clock / Weather
         val extra = listOf(
+            PickerEntry(context.getString(R.string.widget_music), context.getString(R.string.widget_music_hint), 2, 2, IosWidgetTypes.MUSIC),
+            PickerEntry(context.getString(R.string.widget_music), context.getString(R.string.widget_music_hint), 4, 2, IosWidgetTypes.MUSIC),
             PickerEntry(context.getString(R.string.widget_clock), context.getString(R.string.widget_clock_desc), 4, 2, IosWidgetTypes.BIG_CLOCK),
             PickerEntry(context.getString(R.string.widget_weather), context.getString(R.string.widget_weather_desc), 2, 2, IosWidgetTypes.FORECAST),
         )

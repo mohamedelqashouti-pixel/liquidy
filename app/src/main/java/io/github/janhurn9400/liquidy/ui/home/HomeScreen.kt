@@ -1439,6 +1439,8 @@ fun HomeScreen(
                                                     return@let
                                                 }
                                                 val r = geo.widgetRect(hit.iconTopLeft, spec.cols, spec.rows)
+                                                if (spec.type == io.github.janhurn9400.liquidy.ui.widgets.IosWidgetTypes.MUSIC &&
+                                                    io.github.janhurn9400.liquidy.ui.widgets.musicWidgetControl(down.position.x - r.left, down.position.y - r.top, r.width, r.height)) return@let
                                                 val rf = android.graphics.RectF(r.left, r.top, r.right, r.bottom)
                                                 io.github.janhurn9400.liquidy.ui.widgets.openWidgetApp(view.context, spec.type, rf, hit.key)
                                             }

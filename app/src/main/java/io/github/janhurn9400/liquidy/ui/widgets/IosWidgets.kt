@@ -64,6 +64,8 @@ object IosWidgetTypes {
     const val BIG_CLOCK = "ios:bigclock"
     /** Weather with hours and days on a small widget. */
     const val FORECAST = "ios:forecast"
+    /** What is playing, with controls. */
+    const val MUSIC = "ios:music"
     val all = listOf(CLOCK, CALENDAR, BATTERY, WEATHER, PHOTOS, REMINDERS)
 }
 
@@ -77,6 +79,7 @@ fun openWidgetApp(context: Context, type: String, from: android.graphics.RectF? 
         IosWidgetTypes.CLOCK, IosWidgetTypes.BIG_CLOCK -> context.packageManager.resolveActivity(Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS), 0)
             ?.activityInfo?.packageName?.let { context.packageManager.getLaunchIntentForPackage(it) }
             ?: Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS)
+        IosWidgetTypes.MUSIC -> musicAppIntent(context) ?: return
         IosWidgetTypes.PHOTOS -> Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_GALLERY)
         else -> return
     }
@@ -135,6 +138,7 @@ private fun IosWidgetContent(type: String, cols: Int, rows: Int, modifier: Modif
         IosWidgetTypes.WEATHER -> WeatherWidget(cols, rows, modifier, io.github.janhurn9400.liquidy.data.WeatherRepository.Place.decode(config))
         IosWidgetTypes.FORECAST -> WeatherWidget(cols, rows, modifier, io.github.janhurn9400.liquidy.data.WeatherRepository.Place.decode(config), forecast = true)
         IosWidgetTypes.BIG_CLOCK -> BigClockWidget(modifier)
+        IosWidgetTypes.MUSIC -> MusicWidget(modifier)
         IosWidgetTypes.PHOTOS -> PhotoWidget(modifier, config)
         IosWidgetTypes.REMINDERS -> RemindersWidget(cols, rows, modifier)
         IosWidgetTypes.CLOCK -> ClockWidget(modifier, io.github.janhurn9400.liquidy.data.WorldClock.City.decode(config))

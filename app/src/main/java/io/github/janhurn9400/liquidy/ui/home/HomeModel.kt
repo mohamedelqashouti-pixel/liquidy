@@ -941,16 +941,26 @@ class HomeModel(
             pages = GridPlacement.flow(p.ifEmpty { listOf(emptyList()) }, ::sizeOf)
         }
         if (io.github.janhurn9400.liquidy.data.FoldableStyle.pad && !store.padHomeDone && list.isNotEmpty()) addPadHome()
+        else if (io.github.janhurn9400.liquidy.data.FoldableStyle.pad && !store.padMusicDone && list.isNotEmpty()) addPadMusic()
         layoutReady = true
         save()
     }
 
-    /** Tablet, once: weather + large clock on top, calendar + reminders below; the apps flow around them. */
+    /** Tablet, once, for the first start page (which had reminders): the music player takes that place. */
+    private fun addPadMusic() {
+        val types = io.github.janhurn9400.liquidy.ui.widgets.IosWidgetTypes
+        val old = pages.firstOrNull().orEmpty().firstOrNull { widgets[it]?.type == types.REMINDERS }
+        val spec = WidgetSpec(types.MUSIC, 2, 2)
+        if (old != null) widgets = widgets + (old to spec) else addWidget(spec, 0)
+        store.padMusicDone = true
+    }
+
+    /** Tablet, once: weather + large clock on top, music + calendar below; the apps flow around them. */
     private fun addPadHome() {
         val types = io.github.janhurn9400.liquidy.ui.widgets.IosWidgetTypes
         val start = listOf(
             WidgetSpec(types.FORECAST, 2, 2), WidgetSpec(types.BIG_CLOCK, 4, 2),
-            WidgetSpec(types.CALENDAR, 2, 2), WidgetSpec(types.REMINDERS, 2, 2),
+            WidgetSpec(types.MUSIC, 2, 2), WidgetSpec(types.CALENDAR, 2, 2),
         ).map { WIDGET_PREFIX + java.util.UUID.randomUUID().toString() to it }
         widgets = widgets + start
         val p = pages.toMutableList()
@@ -958,6 +968,7 @@ class HomeModel(
         p[0] = start.map { it.first } + p[0].filterNot(GridPlacement::isGap)
         pages = GridPlacement.flow(p, ::sizeOf)
         store.padHomeDone = true
+        store.padMusicDone = true
     }
 
     fun checkDemoPages() {

@@ -50,6 +50,10 @@ class LayoutStore(context: Context) {
         get() = prefs.getBoolean("padHomeDone", false)
         set(v) = prefs.edit().putBoolean("padHomeDone", v).apply()
 
+    var padMusicDone: Boolean
+        get() = prefs.getBoolean("padMusicDone", false)
+        set(v) = prefs.edit().putBoolean("padMusicDone", v).apply()
+
     fun load(): SavedLayout? {
         val json = prefs.getString(KEY, null) ?: return null
         return runCatching {

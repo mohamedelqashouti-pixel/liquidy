@@ -97,8 +97,6 @@ class HomeGeometry(
     private val flatLeft get() = if (pad) wPt * DesignTokens.PAD_SIDE_SHARE else DesignTokens.gridSide.value
     private val flatTop get() = if (pad) DesignTokens.PAD_GRID_TOP + (padRoom - padRowPitch * (DesignTokens.GRID_ROWS - 1)).coerceAtLeast(0f) / 2
         else DesignTokens.gridTop.value
-    /** iPad: edge of a small widget (square like on the phone), from the tighter of the two pitches. */
-    private val padSmall get() = minOf(padColPitch, padRowPitch) + DesignTokens.iconSize.value
 
     private val colPitch get() = if (unfolded) openColPitch else if (duo) DUO_COL_PITCH else if (pad) padColPitch else DesignTokens.gridColPitch.value
     private val rowPitch get() = if (duo) DUO_ROW_PITCH else if (pad) padRowPitch else DesignTokens.gridRowPitch.value
@@ -162,8 +160,8 @@ class HomeGeometry(
             return Size(px(w), px(h))
         }
         if (pad) {
-            val w = if (cols >= 4) 2 * colPitch + padSmall else padSmall
-            val h = if (rows >= 4) padSmall + 2 * rowPitch else padSmall
+            val w = (cols - 1) * colPitch + DesignTokens.iconSize.value
+            val h = (rows - 1) * rowPitch + DesignTokens.iconSize.value + DesignTokens.PAD_WIDGET_EXTRA
             return Size(px(w), px(h))
         }
         val w = if (cols >= 4) DesignTokens.widgetWide.value else DesignTokens.widgetSmall.value
@@ -174,7 +172,7 @@ class HomeGeometry(
 
     /** Widget top-left relative to the icon top-left of its first cell. */
     val widgetOffset: Offset get() = if (duo) Offset(-(px(small - colPitch) - icon) / 2, -(px(small - rowPitch) - icon) / 2 + px(DUO_WIDGET_DY))
-        else if (pad) Offset(-(px(padSmall - colPitch) - icon) / 2, px(DesignTokens.widgetTopOffset.value))
+        else if (pad) Offset(0f, px(DesignTokens.widgetTopOffset.value))
         else Offset(-px(DesignTokens.widgetOverhang.value), px(DesignTokens.widgetTopOffset.value))
 
     fun widgetRect(cellTopLeft: Offset, cols: Int, rows: Int) = Rect(cellTopLeft + widgetOffset, widgetSize(cols, rows))

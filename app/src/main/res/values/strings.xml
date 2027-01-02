@@ -556,4 +556,6 @@
     <string name="settings_secure">Unlock Once</string>
     <string name="settings_secure_why">Lets Liquidy switch Night Light and Location itself and keep its accessibility service on — for good, even after a restart. Happens by itself with root or Shizuku; without them, run this once on a computer (tap to copy):\n%1$s</string>
     <string name="settings_secure_copied">Command copied</string>
+    <string name="widget_music">Music</string>
+    <string name="widget_music_hint">Play something</string>
 </resources>

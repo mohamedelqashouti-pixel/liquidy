@@ -39,6 +39,7 @@ object DesignTokens {
     const val PAD_CC_HEIGHT = 640f         // T-PAD.ccH: height (pt at 100 %) the panel needs
     const val PAD_CC_WIDTH = 480f          // T-PAD.ccW
     const val PAD_CC_TOP = 108f            // T-PAD.ccTop: first module row
+    const val PAD_WIDGET_EXTRA = 14f       // T-PAD.widgetH: widgets reach a bit below the icons of their last row
     /** Columns of an expanded App Library category (not the home grid). */
     const val LIB_CAT_COLUMNS = 4
 
