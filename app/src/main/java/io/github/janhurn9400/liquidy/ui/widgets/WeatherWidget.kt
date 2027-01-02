@@ -53,7 +53,7 @@ import kotlin.math.sin
  * temperature bars. All dimensions in pt of the iPhone widget (small 162.5 pt tall) and scaled with the real height.
  */
 @Composable
-internal fun WeatherWidget(cols: Int, rows: Int, modifier: Modifier, place: WeatherRepository.Place? = null) {
+internal fun WeatherWidget(cols: Int, rows: Int, modifier: Modifier, place: WeatherRepository.Place? = null, forecast: Boolean = false) {
     val context = LocalContext.current
     val here by WeatherRepository.state.collectAsState()
     val places by WeatherRepository.places.collectAsState()
@@ -72,7 +72,8 @@ internal fun WeatherWidget(cols: Int, rows: Int, modifier: Modifier, place: Weat
         }
     }
     BoxWithConstraints(modifier.background(if (LocalWidgetTinted.current) Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent)) else Brush.verticalGradient(*SKY_STOPS))) {
-        val s = maxHeight.value / (if (rows >= 4) REF_LARGE_H else REF_SMALL_H)
+        val compact = forecast && rows < 4 && cols < 4
+        val s = maxHeight.value / (if (compact) REF_FORECAST_H else if (rows >= 4) REF_LARGE_H else REF_SMALL_H)
         val w = (state as? WeatherRepository.State.Ready)?.w
         if (w == null) {
             Box(Modifier.fillMaxSize().padding((PAD * s).dp), contentAlignment = Alignment.BottomStart) {
@@ -82,6 +83,7 @@ internal fun WeatherWidget(cols: Int, rows: Int, modifier: Modifier, place: Weat
             return@BoxWithConstraints
         }
         when {
+            compact -> WeatherForecast(w, s)
             rows >= 4 -> WeatherLarge(w, s)
             cols >= 4 -> WeatherMedium(w, s)
             else -> WeatherSmall(w, s)
@@ -101,6 +103,56 @@ private fun WeatherSmall(w: WeatherRepository.Weather, s: Float) {
         BasicText(stringResource(R.string.weather_hl, w.high, w.low), maxLines = 1, style = text(SMALL_TEXT * s, FontWeight.SemiBold))
     }
 }
+
+/** Small widget with everything: now, six hours, four days (pt of a 184 pt widget). */
+@Composable
+private fun WeatherForecast(w: WeatherRepository.Weather, s: Float) {
+    val locale = Locale.getDefault()
+    val hourFmt = DateTimeFormatter.ofPattern(if (android.text.format.DateFormat.is24HourFormat(LocalContext.current)) "H" else "h a")
+    val lo = w.days.minOfOrNull { it.min } ?: 0; val hi = (w.days.maxOfOrNull { it.max } ?: 1).coerceAtLeast(lo + 1)
+    Column(Modifier.fillMaxSize().padding(horizontal = (12f * s).dp, vertical = (10f * s).dp)) {
+        Row(Modifier.fillMaxWidth()) {
+            Column(Modifier.weight(1f)) {
+                BasicText(w.place.ifEmpty { "—" }, maxLines = 1, overflow = TextOverflow.Ellipsis, style = text(11f * s, FontWeight.SemiBold))
+                BasicText("${w.temp}°", maxLines = 1, style = text(28f * s, FontWeight.Light))
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                WeatherIcon(w.code, w.day, null, (15f * s).dp)
+                BasicText(conditionText(w.code, w.day), maxLines = 1, style = text(9.5f * s, FontWeight.SemiBold, TextAlign.End))
+                BasicText(stringResource(R.string.weather_hl, w.high, w.low), maxLines = 1, style = text(9.5f * s, FontWeight.SemiBold, TextAlign.End))
+            }
+        }
+        Row(Modifier.fillMaxWidth()) {
+            w.hours.take(6).forEach { h ->
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    BasicText(h.time.format(hourFmt), maxLines = 1, style = text(8f * s, FontWeight.SemiBold, TextAlign.Center, Color.White.copy(alpha = HOUR_LABEL_ALPHA)))
+                    WeatherIcon(h.code, h.day, h.event, (12f * s).dp)
+                    BasicText("${h.temp}°", maxLines = 1, style = text(9.5f * s, FontWeight.SemiBold, TextAlign.Center))
+                }
+            }
+        }
+        Spacer(Modifier.height((4f * s).dp))
+        Divider(s)
+        w.days.take(4).forEach { d ->
+            Row(Modifier.fillMaxWidth().height((15f * s).dp), verticalAlignment = Alignment.CenterVertically) {
+                BasicText(d.date.dayOfWeek.getDisplayName(JTextStyle.SHORT, locale).removeSuffix("."), maxLines = 1,
+                    modifier = Modifier.width((28f * s).dp), style = text(9f * s, FontWeight.SemiBold))
+                WeatherIcon(d.code, true, null, (11f * s).dp)
+                BasicText("${d.min}°", maxLines = 1, modifier = Modifier.width((24f * s).dp),
+                    style = text(9f * s, FontWeight.SemiBold, TextAlign.End, Color.White.copy(alpha = LOW_ALPHA)))
+                Canvas(Modifier.weight(1f).height((15f * s).dp).padding(horizontal = (5f * s).dp)) {
+                    val y = size.height / 2; val th = 3f * s * density
+                    drawLine(Color.Black.copy(alpha = TRACK_ALPHA), Offset(0f, y), Offset(size.width, y), th, StrokeCap.Round)
+                    val x0 = size.width * (d.min - lo) / (hi - lo).toFloat(); val x1 = size.width * (d.max - lo) / (hi - lo).toFloat()
+                    drawLine(Brush.horizontalGradient(listOf(tempColor(d.min), tempColor(d.max)), x0, x1), Offset(x0, y), Offset(x1.coerceAtLeast(x0 + 1f), y), th, StrokeCap.Round)
+                }
+                BasicText("${d.max}°", maxLines = 1, modifier = Modifier.width((20f * s).dp), style = text(9f * s, FontWeight.SemiBold, TextAlign.End))
+            }
+        }
+    }
+}
+
+private const val REF_FORECAST_H = 184f
 
 @Composable
 private fun TopRow(w: WeatherRepository.Weather, s: Float) {

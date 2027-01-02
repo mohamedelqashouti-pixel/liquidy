@@ -45,6 +45,11 @@ data class SavedFolder(val name: String, val apps: List<String>)
 class LayoutStore(context: Context) {
     private val prefs = context.getSharedPreferences("layout", Context.MODE_PRIVATE)
 
+    /** The tablet's start widgets were placed once (removing them later stays removed). */
+    var padHomeDone: Boolean
+        get() = prefs.getBoolean("padHomeDone", false)
+        set(v) = prefs.edit().putBoolean("padHomeDone", v).apply()
+
     fun load(): SavedLayout? {
         val json = prefs.getString(KEY, null) ?: return null
         return runCatching {

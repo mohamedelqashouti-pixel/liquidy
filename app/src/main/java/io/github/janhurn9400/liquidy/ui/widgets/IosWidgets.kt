@@ -60,6 +60,10 @@ object IosWidgetTypes {
     const val WEATHER = "ios:weather"
     const val PHOTOS = "ios:photos"
     const val REMINDERS = "ios:reminders"
+    /** Large day + stacked digital time. */
+    const val BIG_CLOCK = "ios:bigclock"
+    /** Weather with hours and days on a small widget. */
+    const val FORECAST = "ios:forecast"
     val all = listOf(CLOCK, CALENDAR, BATTERY, WEATHER, PHOTOS, REMINDERS)
 }
 
@@ -70,7 +74,7 @@ fun openWidgetApp(context: Context, type: String, from: android.graphics.RectF? 
         IosWidgetTypes.CALENDAR -> Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR)
         // open the clock APP (its normal start screen), found via the alarm action — only resolved, never sent: sending
         // SHOW_ALARMS is an alarm API that AOSP/LineageOS DeskClock guards with SET_ALARM (we only show a clock)
-        IosWidgetTypes.CLOCK -> context.packageManager.resolveActivity(Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS), 0)
+        IosWidgetTypes.CLOCK, IosWidgetTypes.BIG_CLOCK -> context.packageManager.resolveActivity(Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS), 0)
             ?.activityInfo?.packageName?.let { context.packageManager.getLaunchIntentForPackage(it) }
             ?: Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS)
         IosWidgetTypes.PHOTOS -> Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_GALLERY)
@@ -129,6 +133,8 @@ private fun tintEffect(plate: Color, glyph: Color): androidx.compose.ui.graphics
 private fun IosWidgetContent(type: String, cols: Int, rows: Int, modifier: Modifier, config: String?) {
     when (type) {
         IosWidgetTypes.WEATHER -> WeatherWidget(cols, rows, modifier, io.github.janhurn9400.liquidy.data.WeatherRepository.Place.decode(config))
+        IosWidgetTypes.FORECAST -> WeatherWidget(cols, rows, modifier, io.github.janhurn9400.liquidy.data.WeatherRepository.Place.decode(config), forecast = true)
+        IosWidgetTypes.BIG_CLOCK -> BigClockWidget(modifier)
         IosWidgetTypes.PHOTOS -> PhotoWidget(modifier, config)
         IosWidgetTypes.REMINDERS -> RemindersWidget(cols, rows, modifier)
         IosWidgetTypes.CLOCK -> ClockWidget(modifier, io.github.janhurn9400.liquidy.data.WorldClock.City.decode(config))

@@ -397,10 +397,10 @@ private const val MAX_FILL_SCALE = 1.3f
 fun widgetLabel(spec: WidgetSpec): String {
     val context = LocalContext.current
     return when (spec.type) {
-        IosWidgetTypes.CLOCK -> stringResource(R.string.widget_clock)
+        IosWidgetTypes.CLOCK, IosWidgetTypes.BIG_CLOCK -> stringResource(R.string.widget_clock)
         IosWidgetTypes.CALENDAR -> stringResource(R.string.widget_calendar)
         IosWidgetTypes.BATTERY -> stringResource(R.string.widget_batteries)
-        IosWidgetTypes.WEATHER -> stringResource(R.string.widget_weather)
+        IosWidgetTypes.WEATHER, IosWidgetTypes.FORECAST -> stringResource(R.string.widget_weather)
         IosWidgetTypes.PHOTOS -> stringResource(R.string.widget_photos)
         IosWidgetTypes.REMINDERS -> stringResource(R.string.widget_reminders)
         else -> spec.provider?.let { ComponentName.unflattenFromString(it) }?.let { cn ->
